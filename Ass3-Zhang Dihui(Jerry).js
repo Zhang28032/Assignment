@@ -3,168 +3,141 @@ const rl = readline.createInterface({
   input: process.stdin,
   output: process.stdout
 });
-let discountLimit = 300;
-let discountMoney = 30;
 
-let carList = [
+
+let disLine = 300;
+let discounT = 30;
+
+
+let cars = [
   { name: "Small Car", price: 45 },
   { name: "Sedan", price: 60 },
   { name: "SUV", price: 85 },
-  { name: "Luxury Car",price: 120 },
+  { name: "Luxury Car", price: 120 },
   { name: "Van", price: 100 },
 ];
 
-let addService = [
+
+let extra = [
   { name: "GPS Navigation", price: 10 },
   { name: "Child Seat", price: 8 },
   { name: "Insurance", price: 15 },
 ];
 
-let carCounts = [];
-let rentDays = 0; 
-let serviceChoose = [];
-
-
-let allCarCost = 0;
-let allServiceCost = 0;
-let discount = 0;
-let needPay = 0;
-let userPayTotal = 0;
-let giveBack = 0;
-
-
-function toWholeNumber(text) {
-  let num = Number(text);  
-  if (text.trim() === "" || !Number.isInteger(num) || num < 0) {
-  return NaN; 
-}
-  return num;                                     
-}
+let carnum = []; 
+let sel = [];
+let serSum = 0;
+let Lastmoney = 0;
+let dis = 0;
+let zhaoling = 0;
 
 
 function askCar(i) {
-  if (i === carList.length) {
+  if (i == cars.length) {
     askDays();
-    return;                                         
-  }
-
-  let thisCar = carList[i];
-  rl.question("How many " + thisCar.name + "s? ", (answer) => {
-    let count = toWholeNumber(answer);        
-    if (Number.isNaN(count)) {
-      console.log("Invalid number. Please enter a whole number (0 or more).");
-      askCar(i);                           
-      return;                                       
-    }
-    carCounts.push(count);                      
-    askCar(i + 1);                          
-  });
-}
-
-function askDays() {
-  rl.question("\nHow many days do you want to rent? ", (answer) => {
-    let days = toWholeNumber(answer);              
-
-    if (Number.isNaN(days) || days === 0) {
-      console.log("Invalid rental period. Please enter a whole number of 1 or more.");
-      askDays();                              
-      return;
-    }
-
-    rentDays = days;                              
-    askService(0);                                  
-  });
-}
-function askService(i) {
-  if (i === addService.length) {
-    countAllMoney();
     return;
   }
-  let thisService = addService[i];
-  rl.question("Do you want " + thisService.name + "? (1=Yes, 0=No): ", (answer) => {
-    let choose = toWholeNumber(answer);
-    
-    if (Number.isNaN(choose) || (choose !== 0 && choose !== 1)) {
-      console.log("Invalid choice. Please enter 1 for Yes or 0 for No.");
-      askService(i);                            
-      return;
-    }
-
-    serviceChoose.push(choose);                     
-    askService(i + 1);                           
+  let car = cars[i];
+  rl.question("How many " + car.name + "? ", function(answer) {
+    let num = Number(answer);
+    carnum.push(num);
+    askCar(i + 1);
   });
 }
-function countAllMoney() {
-  allCarCost = 0;                                 
-  allServiceCost = 0; 
-  for (let i = 0; i < carList.length; i++) {
-    let oneCarTotal = carCounts[i] * carList[i].price * rentDays;
-    allCarCost = allCarCost + oneCarTotal;
-  }
+let days = 0;
+function askDays() {
+  rl.question("How many days do you want to rent? ", function(answer) {
+    let dayNum = Number(answer);
+    
+    days = dayNum;
+    askFuwu(0);
+  });
+}
 
-  for (let i = 0; i < addService.length; i++) {
-    if (serviceChoose[i] === 1) {
-      allServiceCost = allServiceCost + addService[i].price;   
+function askFuwu(i) {
+  if (i == extra.length) {
+    jisuan();
+    return;
+  }
+  let ser = extra[i];
+  rl.question("Do you want " + ser.name + "? (1=Yes, 0=No): ", function(answer) {
+    let choose = Number(answer);
+    
+    sel.push(choose);
+    askFuwu(i + 1);
+  });
+}
+let carSum = 0;
+function jisuan() {
+  carSum = 0;
+  for (let i = 0; i < cars.length; i++) {
+    
+    let danjia = cars[i].price;
+    let shuliang = carnum[i];
+    let yiTian = shuliang * danjia;
+    let zongjia = yiTian * days;
+
+    carSum = carSum + zongjia;
+  }
+  serSum = 0;
+  for (let i = 0; i < extra.length; i++) {
+    if (sel[i] === 1) {
+      serSum += extra[i].price;
     }
   }
-  
-  if (allCarCost >= discountLimit) {
-    discount = discountMoney;                    
-  } else {
-    discount = 0;                                   
+  dis = 0;
+  if (carSum >= disLine) {
+    dis = discounT;
   }
+  Lastmoney = carSum + serSum - dis;
 
-  needPay = allCarCost + allServiceCost - discount;
-  console.log("\n===== CITYDRIVE RENTAL RECEIPT =====");
-  for (let i = 0; i < carList.length; i++) {
-    let linePrice = carCounts[i] * carList[i].price * rentDays;
-    console.log(
-      carList[i].name + ": " + carCounts[i] + " x $" + carList[i].price.toFixed(2) +
-      " x " + rentDays + " days = $" + linePrice.toFixed(2)
+  console.log("----- CITYDRIVE RENTAL RECEIPT -----");
+  for (let i = 0; i < cars.length; i++) {
+     let linePrice = carnum[i] * cars[i].price * days;
+     console.log(
+      cars[i].name + ": " + carnum[i] + " x $" + cars[i].price.toFixed(2) +
+      " x " + days + " days = $" + linePrice.toFixed(2)
     );
   }
-
-  console.log("\nAdditional Services:");
-  for (let i = 0; i < addService.length; i++) {
-    if (serviceChoose[i] === 1) {
-      console.log(addService[i].name + ": $" + addService[i].price.toFixed(2));
+  console.log("Additional Services:");
+  for (let i = 0; i < extra.length; i++) {
+    if (sel[i] == 1) {
+      console.log(extra[i].name + ": $" + extra[i].price.toFixed(2));
     } else {
-      console.log(addService[i].name + ": $0.00");
+      console.log(extra[i].name + ": $0.00");
     }
   }
-  console.log("\n-----------------------------------");
-  console.log("Vehicle rental total: $" + allCarCost.toFixed(2));
-  console.log("Additional services: $" + allServiceCost.toFixed(2));
-  console.log("Discount: $" + discount.toFixed(2));
-  console.log("Final amount: $" + needPay.toFixed(2));
-  console.log("-----------------------------------");
+
+  console.log("----------------------------------");
+  console.log("Vehicle rental total: $" + carSum.toFixed(2));
+  console.log("Additional services: $" + serSum.toFixed(2));
+  console.log("Discount: $" + dis.toFixed(2));
+  console.log("Final amount: $" + Lastmoney.toFixed(2));
+  console.log("----------------------------------");
+
   askPay();
 }
+let paid = 0;
 function askPay() {
-  rl.question("\nEnter payment amount: $", function(answer){
-    let payNum = Number(answer);                 
+  rl.question("Enter payment amount: $", function(answer){
+    let pay = Number(answer);
     
-    if (Number.isNaN(payNum) || payNum < 0) {
-      console.log("Invalid payment. Please enter a number of 0 or more.");
-      askPay();
-      return;
-    }
+    paid = paid + pay;
 
-    userPayTotal = userPayTotal + payNum;
-    if (userPayTotal < needPay) {
-      let owe = needPay - userPayTotal;
-      console.log("Insufficient payment. $" + owe.toFixed(2) + " is still outstanding.");
-      console.log("Payment received so far: $" + userPayTotal.toFixed(2));
-      askPay();
-      return;
+    if (paid < Lastmoney) {
+    let owe = Lastmoney - paid;
+    console.log("Insufficient payment. $" + owe.toFixed(2) + " is still outstanding.");
+    console.log("Payment received so far: $" + paid.toFixed(2));
+    askPay();
+    return;
     }  
 
-    giveBack = userPayTotal - needPay;
-    console.log("Payment received: $" + userPayTotal.toFixed(2));
-    console.log("Change: $" + giveBack.toFixed(2));
-    console.log("\nThank you for choosing CityDrive!");
+    zhaoling = paid - Lastmoney;
+    console.log("Payment received: $" + paid.toFixed(2));
+    console.log("Change: $" + zhaoling.toFixed(2));
+    console.log("Thank you for choosing CityDrive!");
     rl.close();
-});
+  });
 }
 
 console.log("Welcome to CityDrive Car Rental!");
